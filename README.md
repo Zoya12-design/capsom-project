@@ -22,6 +22,17 @@ DeadlinePilot is a full-stack academic productivity platform for university stud
 - AI: OpenRouter Chat Completions API (optional).
 - Deployment-ready as separate frontend and backend services.
 
+## Portfolio website
+
+A separate React + Vite portfolio is included in `portfolio/`. Start it with:
+
+```bash
+npm install --prefix portfolio
+npm run dev:portfolio
+```
+
+Build it with `npm run build:portfolio`. The portfolio includes an about section, skills, education, project cards, category filters and professional links. Review all project descriptions and replace any outdated details before submission.
+
 ## Local setup
 
 Requirements: Node.js 20+ and PostgreSQL 14+.
@@ -49,7 +60,7 @@ OPENROUTER_API_KEY=
 OPENROUTER_MODEL=openai/gpt-4o-mini
 ```
 
-Keep secrets out of Git. The server creates the required tables at startup.
+Keep secrets out of Git. The server creates the required tables at startup. The reference schema is also available in `server/schema.sql`.
 
 4. Start the application from the repository root:
 
