@@ -13,6 +13,26 @@ const projects=[
 const groups=[["Languages","Python","Java","C++","SQL"],["Web development","React","Next.js","Node.js","Express"],["Databases","MySQL","PostgreSQL","MongoDB","SQLite"],["AI & automation","AI/ML","Prompt engineering","OpenRouter","n8n"]];
 export default function Portfolio(){
  const[menu,setMenu]=useState(false),[filter,setFilter]=useState("ALL");
+ const[contact,setContact]=useState({name:"",email:"",subject:"",message:""});
+ const[sendState,setSendState]=useState("idle");
+ const updateContact=(event)=>setContact({...contact,[event.target.name]:event.target.value});
+ const sendMessage=async(event)=>{
+  event.preventDefault();
+  setSendState("sending");
+  try{
+   const response=await fetch("https://formsubmit.co/ajax/ZOYAZINDGI07@GMAIL.COM",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({...contact,_subject:"New portfolio enquiry — "+contact.subject,_template:"table"})
+   });
+   const result=await response.json();
+   if(!response.ok||result.success===false) throw new Error(result.message||"Message could not be sent.");
+   setSendState("sent");
+   setContact({name:"",email:"",subject:"",message:""});
+  }catch(error){
+   setSendState("error");
+  }
+ };
  const tags=["ALL","AI","FULL STACK","WEB","ANDROID","AUTOMATION","APP"];
  const shown=filter==="ALL"?projects:projects.filter(p=>p[6]===filter);
  return <div className="portfolio"><header className="pnav"><a className="logo" href="#home">ZH<span>.</span></a><button className="mobile-menu" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button><nav className={menu?"nav-open":""}>{["About","Skills","Projects","Education","Experience","Certificates","Contact"].map(x=><a key={x} href={"#"+x.toLowerCase()} onClick={()=>setMenu(false)}>{x}</a>)}</nav><a className="nav-cta" href="#contact">Let’s connect <ArrowUpRight size={14}/></a></header>
@@ -23,5 +43,5 @@ export default function Portfolio(){
  <section className="section skills" id="education"><div className="label">04 / EDUCATION</div><div className="education"><div className="edu-icon"><GraduationCap/></div><div><small>UNDERGRADUATE · COMPUTER SCIENCE</small><h2>Sukkur IBA University</h2><p>Bachelor of Science in Computer Science</p><span>Completed 5th semester · Preparing for 6th semester</span></div><b>IN PROGRESS</b></div></section>
  <section className="section" id="experience"><div className="label">05 / EXPERIENCE</div><div className="experience-card"><div className="experience-mark"><Code2/></div><div><small>INTERNSHIP EXPERIENCE</small><h2>FlyRank</h2><p>Completed an internship and gained practical exposure to working in a professional team environment.</p></div><span>INTERNSHIP</span></div></section>
  <section className="section skills" id="certificates"><div className="label">06 / CERTIFICATES & LEARNING</div><div className="section-title"><h2>Learning that<br/><em>keeps moving.</em></h2><p>Selected certificates and structured learning completed alongside hands-on projects.</p></div><div className="certificate-grid"><article className="certificate-card"><span>IBM</span><h3>Cybersecurity</h3><p>IBM certificate</p></article><article className="certificate-card"><span>GOOGLE</span><h3>Prompting Essentials</h3><p>Google certificate</p></article><article className="certificate-card"><span>COURSERA</span><h3>Python</h3><p>Course completion</p></article><article className="certificate-card"><span>AI FLUENCY</span><h3>AI Fluency</h3><p>Certificate of completion</p></article></div></section>
- <section className="section contact" id="contact"><div className="label">07 / CONTACT</div><div className="contact-grid"><div><p className="kicker">HAVE A PROJECT OR IDEA?</p><h2>Let’s make<br/>something <em>meaningful.</em></h2><p>I’m happy to connect, exchange ideas and explore opportunities to learn and build.</p><a className="button" href="https://linkedin.com/in/zoya-hulio">Say hello <ArrowUpRight/></a></div><div className="contact-list"><a href="https://github.com/Zoya12-design" target="_blank" rel="noreferrer"><Github/> GitHub <ArrowUpRight/></a><a href="https://linkedin.com/in/zoya-hulio" target="_blank" rel="noreferrer"><Linkedin/> LinkedIn <ArrowUpRight/></a><a href="https://linkedin.com/in/zoya-hulio"><Mail/> Email <ArrowUpRight/></a></div></div></section></main><footer><a className="logo" href="#home">ZH<span>.</span></a><span>Designed with curiosity · © {new Date().getFullYear()} Zoya Hulio</span><a href="#home">BACK TO TOP ↑</a></footer></div>
+ <section className="section contact" id="contact"><div className="label">07 / CONTACT</div><div className="contact-grid"><div className="contact-intro"><p className="kicker">HAVE A PROJECT OR IDEA?</p><h2>Let’s make<br/>something <em>meaningful.</em></h2><p>I’m happy to connect, exchange ideas and explore opportunities to learn and build.</p><div className="contact-list"><a href="https://github.com/Zoya12-design" target="_blank" rel="noreferrer"><Github/> GitHub <ArrowUpRight/></a><a href="https://linkedin.com/in/zoya-hulio" target="_blank" rel="noreferrer"><Linkedin/> LinkedIn <ArrowUpRight/></a><a href="mailto:ZOYAZINDGI07@GMAIL.COM"><Mail/> ZOYAZINDGI07@GMAIL.COM <ArrowUpRight/></a></div></div><form className="contact-form" onSubmit={sendMessage}><div className="form-heading"><span>CONTACT FORM</span><h3>Send me a message</h3><p>I’ll get back to you as soon as I can.</p></div><div className="form-row"><label>Your name<input name="name" value={contact.name} onChange={updateContact} placeholder="Enter your name" required maxLength={100}/></label><label>Your email<input name="email" type="email" value={contact.email} onChange={updateContact} placeholder="you@example.com" required maxLength={160}/></label></div><label>Subject<input name="subject" value={contact.subject} onChange={updateContact} placeholder="What would you like to discuss?" required maxLength={160}/></label><label>Message<textarea name="message" value={contact.message} onChange={updateContact} placeholder="Write your message..." required rows={5} maxLength={4000}/></label><button className="button form-submit" type="submit" disabled={sendState==="sending"}>{sendState==="sending"?"Sending…": "Send message"} <ArrowUpRight size={16}/></button>{sendState==="sent"&&<p className="form-status success">Your message has been submitted. Thank you for reaching out!</p>}{sendState==="error"&&<p className="form-status error">Message could not be sent. Please email me directly at ZOYAZINDGI07@GMAIL.COM.</p>}</form></div></section></main><footer><a className="logo" href="#home">ZH<span>.</span></a><span>Designed with curiosity · © {new Date().getFullYear()} Zoya Hulio</span><a href="#home">BACK TO TOP ↑</a></footer></div>
 }
