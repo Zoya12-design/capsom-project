@@ -86,7 +86,7 @@ app.patch("/api/tasks/:id", auth, asyncRoute(async(req,res)=>{
     type: z.enum(["assignment","quiz","exam","project","reading"]).optional(),
     priority: z.enum(["low","medium","high"]).optional(),
     status: z.enum(["pending","completed"]).optional(),
-    due_date: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional(),
+    due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     course_id: z.number().int().positive().nullable().optional()
   }).refine(value => Object.keys(value).length > 0, { message: "Provide at least one field to update." });
   const d = schema.parse(req.body);
