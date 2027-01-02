@@ -11,9 +11,13 @@ import { pool, initializeDatabase } from "./db.js";
 const app = express();
 const port = process.env.PORT || 4000;
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL?.split(",") || "http://localhost:5173" }));
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173").split(",").map(value => value.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 180 }));
+if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET must be configured in production.");
+}
 const secret = process.env.JWT_SECRET || "development-only-change-this-secret";
 
 function auth(req, res, next) {
@@ -76,10 +80,29 @@ app.post("/api/tasks", auth, asyncRoute(async (req,res) => {
   res.status(201).json(r.rows[0]);
 }));
 app.patch("/api/tasks/:id", auth, asyncRoute(async(req,res)=>{
-  const d=z.object({status:z.enum(["pending","completed"]).optional(),priority:z.enum(["low","medium","high"]).optional()}).refine(x=>Object.keys(x).length>0).parse(req.body);
-  const r=await pool.query("UPDATE tasks SET status=COALESCE($1,status),priority=COALESCE($2,priority) WHERE id=$3 AND user_id=$4 RETURNING *",[d.status||null,d.priority||null,req.params.id,req.user.id]);
-  if(!r.rowCount) return res.status(404).json({message:"Task not found."});
-  res.json(r.rows[0]);
+  const schema = z.object({
+    title: z.string().trim().min(2).max(180).optional(),
+    description: z.string().max(2000).optional(),
+    type: z.enum(["assignment","quiz","exam","project","reading"]).optional(),
+    priority: z.enum(["low","medium","high"]).optional(),
+    status: z.enum(["pending","completed"]).optional(),
+    due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    course_id: z.number().int().positive().nullable().optional()
+  }).refine(value => Object.keys(value).length > 0, { message: "Provide at least one field to update." });
+  const d = schema.parse(req.body);
+  if (d.course_id) {
+    const course = await pool.query("SELECT id FROM courses WHERE id=$1 AND user_id=$2", [d.course_id, req.user.id]);
+    if (!course.rowCount) return res.status(400).json({ message: "Choose one of your own courses." });
+  }
+  const columns = { title:"title", description:"description", type:"type", priority:"priority", status:"status", due_date:"due_date", course_id:"course_id" };
+  const entries = Object.entries(d);
+  const values = entries.map(([, value]) => value);
+  const assignments = entries.map(([key], index) => columns[key] + "=$" + (index + 1));
+  values.push(req.params.id, req.user.id);
+  const query = "UPDATE tasks SET " + assignments.join(", ") + " WHERE id=$" + (values.length - 1) + " AND user_id=$" + values.length + " RETURNING *";
+  const result = await pool.query(query, values);
+  if (!result.rowCount) return res.status(404).json({ message: "Task not found." });
+  res.json(result.rows[0]);
 }));
 app.delete("/api/tasks/:id", auth, asyncRoute(async(req,res)=>{
   const r=await pool.query("DELETE FROM tasks WHERE id=$1 AND user_id=$2",[req.params.id,req.user.id]);
